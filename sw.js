@@ -1,8 +1,9 @@
 /* Service worker Portofolio Rijal 5.0 — cache dulu, lalu jaringan */
-const CACHE = 'portfolio-v2';
-const PAGE = './Portofolio%20Multi-Halaman.html';
+const CACHE = 'portfolio-v3';
+const PAGE = './index.html';
 const CORE = [
   PAGE,
+  './',
   './manifest.webmanifest',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -47,6 +48,15 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; /* font Google & CDN tetap lewat jaringan */
+  if (req.mode === 'navigate') { /* halaman: jaringan dulu, cache cadangan */
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) caches.open(CACHE).then(c => c.put(req, res.clone()));
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match(PAGE)))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
       if (hit) return hit;
