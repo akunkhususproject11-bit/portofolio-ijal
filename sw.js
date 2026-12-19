@@ -1,5 +1,5 @@
 /* Service worker Portofolio Rijal 5.0 — cache dulu, lalu jaringan */
-const CACHE = 'portfolio-v5';
+const CACHE = 'portfolio-v6';
 const PAGE = './index.html';
 const CORE = [
   PAGE,
